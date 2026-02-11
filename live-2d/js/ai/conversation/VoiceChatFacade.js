@@ -34,16 +34,16 @@ class VoiceChatFacade {
         this.asrEnabled = localASREnabled || baiduASREnabled;
         this.voiceBargeInEnabled = config.asr?.voice_barge_in || false;
 
-        // 截图相关属性
-        this.screenshotEnabled = config.vision.enabled;
-        this.screenshotPath = config.vision.screenshot_path;
-        this.autoScreenshot = config.vision.auto_screenshot || false;
+        // 截图相关属性（安全访问）
+        this.screenshotEnabled = config.vision?.enabled || false;
+        this.screenshotPath = config.vision?.screenshot_path || './screenshots';
+        this.autoScreenshot = config.vision?.auto_screenshot || false;
         this._autoScreenshotFlag = false;
 
-        // 记忆文件路径
-        this.memoryFilePath = config.memory.file_path;
+        // 记忆文件路径（安全访问）
+        this.memoryFilePath = config.memory?.file_path || './memory.json';
 
-        // AI日记功能
+        // AI日记功能（安全访问）
         this.aiDiaryEnabled = config.ai_diary?.enabled || false;
         this.aiDiaryIdleTime = config.ai_diary?.idle_time || 600000;
         this.aiDiaryFile = config.ai_diary?.diary_file || "AI日记.txt";
@@ -51,9 +51,9 @@ class VoiceChatFacade {
         this.lastInteractionTime = Date.now();
         this.diaryTimer = null;
 
-        // 上下文限制相关属性
-        this.maxContextMessages = config.context.max_messages;
-        this.enableContextLimit = config.context.enable_limit;
+        // 上下文限制相关属性（安全访问）
+        this.maxContextMessages = config.context?.max_messages || 50;
+        this.enableContextLimit = config.context?.enable_limit || false;
 
         // 模型引用
         this.model = null;

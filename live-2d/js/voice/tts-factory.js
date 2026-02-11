@@ -15,7 +15,7 @@ class TTSFactory {
 
         if (ttsEnabled) {
             return new EnhancedTextProcessor(
-                config.tts.url,
+                config.tts?.url, // 保持原样，让调用方处理undefined情况
                 (value) => modelController.setMouthOpenY(value),
                 () => {
                     // TTS开始时的回调 - 事件已由tts-processor发出，无需手动管理

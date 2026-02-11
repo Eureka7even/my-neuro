@@ -41,7 +41,9 @@ class AppInitializer {
         const localASREnabled = config.asr?.enabled !== false;
         const baiduASREnabled = config.cloud?.baidu_asr?.enabled === true;
         this.asrEnabled = localASREnabled || baiduASREnabled;
-        this.INTRO_TEXT = config.ui.intro_text || "你好，我叫fake neuro。";
+        
+        // 安全地获取intro_text，提供默认值
+        this.INTRO_TEXT = config.ui?.intro_text || "你好，我叫fake neuro。";
     }
 
     // 主初始化流程
@@ -172,8 +174,8 @@ class AppInitializer {
     initializeVoiceChat() {
         console.log('🚀 第三阶段: 初始化语音系统...');
         this.voiceChat = new VoiceChatFacade(
-            this.config.asr.vad_url,
-            this.config.asr.asr_url,
+            this.config.asr?.vad_url,
+            this.config.asr?.asr_url,
             null, // ttsProcessor稍后设置
             (text, duration) => this.uiController.showSubtitle(text, duration),
             () => this.uiController.hideSubtitle(),
@@ -184,6 +186,14 @@ class AppInitializer {
 
     // 第四阶段: 创建TTS处理器
     initializeTTS() {
+        // 确保配置中有必要的TTS字段
+        if (!this.config.tts) {
+            this.config.tts = {
+                url: 'http://localhost:5000',
+                enabled: false
+            };
+        }
+        
         // 创建TTS处理器（在voiceChat之后）
         this.ttsProcessor = TTSFactory.create(
             this.config,
@@ -277,12 +287,12 @@ class AppInitializer {
         }
 
         // 直播模块初始化
-        if (this.config.bilibili && this.config.bilibili.enabled) {
+        if (this.config.bilibili?.enabled) {
             this.liveStreamModule = new LiveStreamModule({
-                roomId: this.config.bilibili.roomId || '30230160',
-                checkInterval: this.config.bilibili.checkInterval || 5000,
-                maxMessages: this.config.bilibili.maxMessages || 50,
-                apiUrl: this.config.bilibili.apiUrl || 'http://api.live.bilibili.com/ajax/msg',
+                roomId: this.config.bilibili?.roomId || '30230160',
+                checkInterval: this.config.bilibili?.checkInterval || 5000,
+                maxMessages: this.config.bilibili?.maxMessages || 50,
+                apiUrl: this.config.bilibili?.apiUrl || 'http://api.live.bilibili.com/ajax/msg',
                 onNewMessage: (message) => {
                     console.log(`收到弹幕: ${message.nickname}: ${message.text}`);
                     logToTerminal('info', `收到弹幕: ${message.nickname}: ${message.text}`);

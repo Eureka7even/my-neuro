@@ -17,9 +17,9 @@ class ConversationCore {
             ...conversationHistory
         ];
 
-        // 上下文限制相关
-        this.maxContextMessages = config.context.max_messages;
-        this.enableContextLimit = config.context.enable_limit;
+        // 上下文限制相关（安全访问）
+        this.maxContextMessages = config.context?.max_messages || 50;
+        this.enableContextLimit = config.context?.enable_limit || false;
 
         // 完整对话历史（用于保存）
         this.fullConversationHistory = [];

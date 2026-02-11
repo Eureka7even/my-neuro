@@ -4,6 +4,7 @@ const fs = require('fs')
 const { HttpServer } = require('./js/services/http-server')
 const { ModelPathUpdater } = require('./js/model/model-path-updater')
 const { ShortcutManager } = require('./js/shortcut-manager')
+const { ConfigMainWindow } = require('./js/windows/config-main-window')
 const screenshot = require('screenshot-desktop');
 
 // 添加配置文件路径
@@ -12,6 +13,8 @@ const configPath = path.join(app.getAppPath(), 'config.json');
 // Live2D模型优先级配置（Python程序会修改这个列表来切换模型）
 const priorityFolders = ['肥牛', 'Hiyouri', 'Default', 'Main'];
 
+// 全局配置窗口实例
+let configMainWindow = null;
 
 function ensureTopMost(win) {
     if (!win.isAlwaysOnTop()) {
@@ -74,11 +77,9 @@ function createWindow () {
 
 // 在主进程启动时调用
 app.whenReady().then(() => {
-    // 在创建窗口前先更新Live2D模型路径
-    const modelPathUpdater = new ModelPathUpdater(app.getAppPath(), priorityFolders);
-    modelPathUpdater.update();
-
-    const mainWindow = createWindow();
+    // 创建配置管理主窗口
+    configMainWindow = new ConfigMainWindow();
+    const mainWindow = configMainWindow.createWindow();
 
     // 启动 HTTP API 服务器
     const httpServer = new HttpServer();
@@ -98,7 +99,9 @@ app.on('window-all-closed', () => {
 
 app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-        createWindow()
+        // 重新创建配置管理主窗口
+        configMainWindow = new ConfigMainWindow();
+        configMainWindow.createWindow();
     }
 })
 

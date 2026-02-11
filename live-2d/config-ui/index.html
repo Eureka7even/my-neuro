@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI桌宠控制中心</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <link rel="stylesheet" href="./config-ui.css">
+    <style>
+        /* 主窗口背景 - 浅色渐变 */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #faf9f5 0%, #f5f3eb 50%, #f0eee6 100%);
+            overflow: hidden;
+        }
+
+        /* 主容器 */
+        .main-container {
+            display: flex;
+            height: 100vh;
+            padding: 5px;
+        }
+
+        /* 侧边栏样式 */
+        .sidebar {
+            width: 200px;
+            background: linear-gradient(to bottom, rgba(235, 233, 225, 0.8) 0%, rgba(230, 228, 220, 0.8) 50%, rgba(225, 223, 215, 0.8) 100%);
+            border: 1px solid rgba(200, 195, 185, 0.6);
+            border-radius: 20px;
+            padding: 20px 10px;
+            margin-right: 5px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        /* 侧边栏按钮样式 */
+        .sidebar-btn {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: none;
+            border-radius: 8px;
+            background: linear-gradient(to right, #faf9f5, #f8f7f2);
+            color: #725f4d;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+        }
+
+        .sidebar-btn:hover {
+            background: linear-gradient(to right, #b4aca9, #aaa59b);
+            color: #282319;
+            transform: translateX(5px);
+        }
+
+        .sidebar-btn.active {
+            background: linear-gradient(to right, #a09b91, #969187);
+            color: #464137;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 内容区域 */
+        .content-area {
+            flex: 1;
+            background: linear-gradient(135deg, rgba(240, 238, 230, 0.8) 0%, rgba(235, 233, 225, 0.8) 50%, rgba(230, 228, 220, 0.8) 100%);
+            border: 1px solid rgba(200, 195, 185, 0.7);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+            overflow-y: auto;
+        }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        /* 启动页面特殊样式 */
+        .startup-page h2 {
+            color: #725f4d;
+            margin-bottom: 20px;
+            font-size: 24px;
+        }
+
+        /* 控制按钮样式 */
+        .control-btn {
+            padding: 12px 25px;
+            margin: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-start {
+            background: linear-gradient(to right, #90ee90, #98fb98);
+            color: #228b22;
+        }
+
+        .btn-stop {
+            background: linear-gradient(to right, #ffb6c1, #ffa07a);
+            color: #8b4513;
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* 状态显示 */
+        .status-indicator {
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .status-running {
+            background: linear-gradient(to right, #e8f5e8, #c8e6c9);
+            color: #2e7d32;
+            border: 2px solid #4caf50;
+        }
+
+        .status-stopped {
+            background: linear-gradient(to right, #ffebee, #ffcdd2);
+            color: #c62828;
+            border: 2px solid #f44336;
+        }
+
+        /* 日志显示区域 */
+        .log-container {
+            background: linear-gradient(to bottom, #faf9f5, #f8f7f2);
+            border: 1px solid rgba(180, 175, 165, 0.8);
+            border-radius: 14px;
+            padding: 15px;
+            margin: 20px 0;
+            height: 400px; /* 增加高度 */
+            overflow-y: auto;
+        }
+
+        .log-entry {
+            padding: 8px;
+            margin: 4px 0;
+            border-radius: 6px;
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 13px;
+            word-break: break-all;
+        }
+
+        .log-info {
+            background-color: rgba(230, 245, 255, 0.7);
+            color: #466a87;
+        }
+
+        .log-error {
+            background-color: rgba(255, 235, 235, 0.7);
+            color: #b71c1c;
+        }
+
+        .log-warning {
+            background-color: rgba(255, 248, 220, 0.7);
+            color: #8a6d3b;
+        }
+
+        /* 配置表单样式 */
+        .config-form {
+            max-width: 600px;
+        }
+
+        .form-group {
+            margin: 20px 0;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #725f4d;
+            font-weight: bold;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid rgba(180, 175, 165, 0.8);
+            border-radius: 10px;
+            background: linear-gradient(to bottom, #faf9f5, #f8f7f2);
+            color: #725f4d;
+            font-size: 14px;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border: 2px solid #8c877d;
+            background: linear-gradient(to bottom, #d7d5cd, #e1dfd7);
+        }
+
+        .form-checkbox {
+            margin-right: 10px;
+        }
+
+        /* 保存按钮 */
+        .save-btn {
+            background: linear-gradient(to right, #c8c3b9, #beb9ad, #d2cdc3);
+            color: #464137;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .save-btn:hover {
+            background: linear-gradient(to right, #aaa59b, #a09b91);
+            color: #282319;
+            transform: translateY(-2px);
+        }
+
+        /* 标题样式 */
+        h1, h2, h3 {
+            color: #725f4d;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        /* 工具提示 */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: #555;
+            color: #fff;
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            margin-left: -100px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 12px;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <button class="sidebar-btn active" data-page="startup">启动</button>
+            <button class="sidebar-btn" data-page="llm-config">LLM配置</button>
+            <button class="sidebar-btn" data-page="chat-settings">对话设置</button>
+            <button class="sidebar-btn" data-page="tools">工具屋</button>
+            <button class="sidebar-btn" data-page="ui-settings">UI设置</button>
+            <button class="sidebar-btn" data-page="auto-chat">主动对话</button>
+            <button class="sidebar-btn" data-page="animation">动画</button>
+            <button class="sidebar-btn" data-page="live-stream">直播</button>
+            <button class="sidebar-btn" data-page="voice-clone">声音克隆</button>
+            <button class="sidebar-btn" data-page="terminal">终端控制室</button>
+            <button class="sidebar-btn" data-page="game">游戏</button>
+            <button class="sidebar-btn" data-page="cloud-config">云端配置</button>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-area">
+            <!-- 启动页面 -->
+            <div class="page startup-page active" id="startup-page">
+                <h1>AI桌宠控制中心</h1>
+                
+                <h2>Live2D控制</h2>
+                <div class="control-section">
+                    <button id="toggle-live2d-btn" class="control-btn btn-start">启动桌宠</button>
+                    <div id="live2d-status" class="status-indicator status-stopped">
+                        状态：桌宠未启动
+                    </div>
+                </div>
+
+                <h2>系统日志</h2>
+                <div style="display: flex; gap: 20px;">
+                    <!-- Runtime日志 -->
+                    <div style="flex: 1;">
+                        <h3>Runtime日志</h3>
+                        <div class="log-container" id="runtime-log-container">
+                            <div class="log-entry log-info">系统初始化完成...</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 工具日志 -->
+                    <div style="flex: 1;">
+                        <h3>工具调用日志</h3>
+                        <div class="log-container" id="tool-log-container">
+                            <div class="log-entry log-info">等待工具调用...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h2>快捷功能</h2>
+                <div class="quick-actions">
+                    <button class="control-btn" onclick="clearLogs()">清空日志</button>
+                    <button class="control-btn" onclick="refreshLogs()">刷新日志</button>
+                    <button class="control-btn" onclick="openPromptMarket()">提示词广场</button>
+                    <button class="control-btn" onclick="openChatHistory()">对话记录</button>
+                </div>
+            </div>
+
+            <!-- LLM配置页面 -->
+            <div class="page" id="llm-config-page">
+                <h2>LLM配置</h2>
+                <div class="config-form">
+                    <div class="form-group">
+                        <label class="form-label">API提供商</label>
+                        <select class="form-select" id="api-provider">
+                            <option value="openai">OpenAI</option>
+                            <option value="anthropic">Anthropic</option>
+                            <option value="qwen">通义千问</option>
+                            <option value="zhipu">智谱AI</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">API密钥</label>
+                        <input type="password" class="form-input" id="api-key" placeholder="请输入API密钥">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">模型名称</label>
+                        <input type="text" class="form-input" id="model-name" placeholder="例如: gpt-4, claude-3, qwen-max">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" class="form-checkbox" id="enable-tools">
+                            启用工具调用功能
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">
+                            <input type="checkbox" class="form-checkbox" id="enable-mcp">
+                            启用MCP协议
+                        </label>
+                    </div>
+                    
+                    <button class="save-btn" onclick="saveLLMConfig()">保存配置</button>
+                </div>
+            </div>
+
+            <!-- 其他页面占位 -->
+            <div class="page" id="chat-settings-page">
+                <h2>对话设置</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="tools-page">
+                <h2>工具屋</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="ui-settings-page">
+                <h2>UI设置</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="auto-chat-page">
+                <h2>主动对话</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="animation-page">
+                <h2>动画</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="live-stream-page">
+                <h2>直播</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="voice-clone-page">
+                <h2>声音克隆</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="terminal-page">
+                <h2>终端控制室</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="game-page">
+                <h2>游戏</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+
+            <div class="page" id="cloud-config-page">
+                <h2>云端配置</h2>
+                <p>此功能正在开发中...</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="./config-ui.js"></script>
+</body>
+</html>
